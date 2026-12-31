@@ -1,0 +1,14 @@
+*.apk
+*.aab
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+.DS_Store
+Thumbs.db
+# Der Signaturschlüssel gehört nie ins Repository.
+*.jks
+*.keystore
+*Schluessel*

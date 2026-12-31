@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ionicons 7.4.0 (MIT): alert-circle-outline -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:pathData="M 448,256 C 448,150 362,64 256,64 S 64,150 64,256 S 150,448 256,448 S 448,362 448,256 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="32"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M 250.26,166.05 L 256,288 L 261.73,166.05 C 261.76,165.27 261.64,164.49 261.36,163.76 S 260.66,162.36 260.12,161.80 S 258.93,160.79 258.21,160.49 S 256.72,160.04 255.94,160.05 L 255.94,160.05 C 255.16,160.05 254.40,160.21 253.70,160.52 S 252.35,161.28 251.82,161.84 S 250.88,163.06 250.61,163.78 S 250.22,165.27 250.26,166.05 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="32"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M 256,367.91 C 252.48,367.91 249.04,366.98 246,365.23 S 240.43,360.95 238.67,357.91 S 236,351.42 236,347.91 S 236.92,340.95 238.67,337.91 S 242.95,332.34 246,330.58 S 252.48,327.91 256,327.91 S 262.95,328.83 266,330.58 S 271.56,334.86 273.32,337.91 S 276,344.39 276,347.91 S 275.07,354.86 273.32,357.91 S 269.04,363.47 266,365.23 S 259.51,367.91 256,367.91 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>

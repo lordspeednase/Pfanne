@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Pfanne" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorBackground">#0C0C0E</item>
+        <item name="android:windowBackground">@color/pan</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <color name="pan">#0C0C0E</color>
+</resources>

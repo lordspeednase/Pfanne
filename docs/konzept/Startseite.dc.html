@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Pfanne Startseite</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{ root }}">
+
+<sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; isolation: isolate">
+
+<svg aria-hidden="true" viewBox="0 0 1920 1080" style="position: absolute; inset: 0; width: 1920px; height: 1080px">
+<g transform="translate(1500 306) rotate(-16)"><rect x="200" y="-31" width="420" height="62" rx="31" fill="{{ c.pan }}"></rect></g>
+<g transform="translate(1500 306) scale(0.464) translate(-600 -600)">
+<circle cx="600" cy="600" r="560" fill="{{ c.pan }}"></circle>
+<circle cx="600" cy="600" r="512" fill="{{ c.panInner }}"></circle>
+<path d="M612 214 C742 196 806 292 884 352 C968 416 1010 512 966 612 C936 682 962 752 902 832 C834 922 716 906 628 944 C528 988 414 958 356 868 C316 806 236 776 226 676 C216 580 292 534 318 452 C352 342 466 234 612 214 Z" fill="#F7F5F0"></path>
+<path d="M356 868 C414 958 528 988 628 944 C716 906 834 922 902 832 C930 794 939 759 942 724 C930 772 900 806 846 826 C772 854 700 846 620 884 C530 926 430 900 372 826 C334 778 262 752 228 690 C242 778 318 808 356 868 Z" fill="#DDD9CF"></path>
+<circle cx="596" cy="578" r="176" fill="#FFB81F"></circle>
+<path d="M420 578 a176 176 0 0 0 352 0 c0 -14 -1.600 -27 -4.700 -40 a172 172 0 0 1 -342.600 0 c-3 13 -4.700 26 -4.700 40 Z" fill="#F29A0C"></path>
+<path d="M486 520 C500 474 538 446 584 440" fill="none" stroke="#FFE3A1" stroke-width="22" stroke-linecap="round"></path>
+</g>
+<sc-if value="{{ ring }}" hint-placeholder-val="{{ true }}">
+<g transform="translate(1500 306) rotate(-90)" fill="none" stroke-linecap="round"><circle r="280" stroke="{{ c.track }}" stroke-width="6"></circle><circle r="280" stroke="#FFB81F" stroke-width="6" stroke-dasharray="{{ arc }}"></circle></g>
+</sc-if>
+</svg>
+
+<div style="position: absolute; left: 96px; top: 84px; display: flex; flex-direction: column">
+<sc-if value="{{ greet }}" hint-placeholder-val="{{ true }}"><div style="{{ greetStyle }}">{{ greeting }}</div></sc-if>
+<h1 style="margin: 0; font-size: 184px; line-height: 200px; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums">{{ time }}</h1>
+<div style="{{ dateStyle }}"><span>{{ date }}</span>
+<sc-if value="{{ weather }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 14px"><svg aria-hidden="true" viewBox="0 0 512 512" style="width: 36px; height: 36px" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><path d="{{ weatherIcon }}"></path></svg>{{ weatherText }}</span></sc-if>
+</div>
+<div style="{{ readyStyle }}"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 7px; background: #34A853"></span>Bereit zum Spiegeln</div>
+</div>
+
+<div style="position: absolute; left: 96px; top: 620px; width: 1728px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px">
+<sc-for list="{{ favs }}" as="app" hint-placeholder-count="6">
+<button type="button" style="{{ app.style }}" onMouseEnter="{{ app.hover }}" onFocus="{{ app.hover }}" onClick="{{ app.open }}">
+<span style="{{ app.iconStyle }}"><svg aria-hidden="true" viewBox="0 0 512 512" style="width: 48px; height: 48px" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><path d="{{ app.icon }}"></path></svg></span>
+<span>{{ app.name }}</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ showDock }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 96px; right: 96px; top: 912px; display: flex; justify-content: space-between">
+<div style="{{ dock }}">
+<sc-for list="{{ inputs }}" as="input" hint-placeholder-count="3">
+<button type="button" style="{{ input.style }}" onMouseEnter="{{ input.hover }}" onFocus="{{ input.hover }}"><sc-if value="{{ input.live }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 6px; background: #34A853"></span></sc-if>{{ input.name }}</button>
+</sc-for>
+</div>
+<div style="{{ dock }}">
+<sc-for list="{{ tools }}" as="tool" hint-placeholder-count="3">
+<button type="button" aria-label="{{ tool.name }}" style="{{ tool.style }}" onMouseEnter="{{ tool.hover }}" onFocus="{{ tool.hover }}" onClick="{{ tool.open }}"><svg aria-hidden="true" viewBox="0 0 512 512" style="width: 38px; height: 38px" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"><path d="{{ tool.icon }}"></path></svg></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showMove }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 96px; right: 96px; top: 912px; display: flex; align-items: center; gap: 20px">
+<button type="button" aria-label="Nach links schieben" style="{{ moveBtn }}" onClick="{{ moveLeft }}"><svg aria-hidden="true" viewBox="0 0 512 512" style="width: 38px; height: 38px" fill="none" stroke="currentColor" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"><path d="M328 112L184 256l144 144"></path></svg></button>
+<button type="button" aria-label="Nach rechts schieben" style="{{ moveBtn }}" onClick="{{ moveRight }}"><svg aria-hidden="true" viewBox="0 0 512 512" style="width: 38px; height: 38px" fill="none" stroke="currentColor" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"><path d="M184 112l144 144-144 144"></path></svg></button>
+<button type="button" style="{{ doneBtn }}" onClick="{{ goHome }}">Hier ablegen</button>
+<div style="{{ hintStyle }}">Mit Links und Rechts schieben, OK legt ab.</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ showAll }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0">
+<div style="position: absolute; left: 96px; right: 96px; top: 76px; display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 76px; line-height: 84px; font-weight: 700; letter-spacing: -0.035em">Alle Apps</h1>
+<button type="button" style="{{ backBtn }}" onClick="{{ goHome }}">Startseite</button>
+</div>
+<div style="position: absolute; left: 96px; top: 212px; width: 1728px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px">
+<sc-for list="{{ allApps }}" as="app" hint-placeholder-count="14">
+<button type="button" style="{{ app.style }}" onMouseEnter="{{ app.hover }}" onFocus="{{ app.hover }}">
+<span style="{{ app.iconStyle }}"><svg aria-hidden="true" viewBox="0 0 512 512" style="width: 48px; height: 48px" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><path d="{{ app.icon }}"></path></svg></span>
+<span>{{ app.name }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showPanel }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Schließen" style="{{ veil }}" onClick="{{ goHome }}"></button>
+</sc-if>
+
+<sc-if value="{{ showMenu }}" hint-placeholder-val="{{ false }}">
+<div style="{{ panel }}">
+<div style="display: flex; align-items: center; gap: 24px">
+<span style="{{ current.iconStyle }}"><svg aria-hidden="true" viewBox="0 0 512 512" style="width: 48px; height: 48px" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><path d="{{ current.icon }}"></path></svg></span>
+<h2 style="margin: 0; font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.02em">{{ current.name }}</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button type="button" style="{{ rowOn }}" onClick="{{ startMove }}">Verschieben</button>
+<button type="button" style="{{ row }}">Von der Startseite nehmen</button>
+<button type="button" style="{{ row }}">Beim Einschalten öffnen</button>
+<button type="button" style="{{ row }}">App-Info</button>
+<button type="button" style="{{ rowRed }}">Deinstallieren</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showQuick }}" hint-placeholder-val="{{ false }}">
+<div style="{{ panel }}">
+<h2 style="margin: 0; font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.02em">Schnellzugriff</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ links }}" as="link" hint-placeholder-count="3">
+<button type="button" style="{{ link.style }}"><svg aria-hidden="true" viewBox="0 0 512 512" style="width: 44px; height: 44px" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><path d="{{ link.icon }}"></path></svg>{{ link.name }}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="{{ label }}">Sleeptimer</div>
+<div style="{{ segment }}">
+<sc-for list="{{ timers }}" as="timer" hint-placeholder-count="4"><button type="button" style="{{ timer.style }}" onClick="{{ timer.set }}">{{ timer.name }}</button></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="{{ label }}">Startseite</div>
+<div style="{{ group }}">
+<sc-for list="{{ switches }}" as="s" hint-placeholder-count="4">
+<button type="button" role="switch" aria-checked="{{ s.on }}" style="{{ s.style }}" onClick="{{ s.toggle }}"><span>{{ s.name }}</span><span aria-hidden="true" style="{{ s.track }}"><span style="width: 36px; height: 36px; border-radius: 18px; background: #FFFFFF"></span></span></button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showRest }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Zurück zur Startseite" onClick="{{ goHome }}" style="position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: #000000; color: #8E8C86; font-family: Inter, system-ui, sans-serif; text-align: left">
+<svg aria-hidden="true" viewBox="0 0 1920 1080" style="position: absolute; inset: 0; width: 1920px; height: 1080px">
+<g transform="translate(560 560) rotate(162)"><rect x="150" y="-22" width="330" height="44" rx="22" fill="#121214"></rect></g>
+<g transform="translate(560 560) scale(0.34) translate(-600 -600)">
+<circle cx="600" cy="600" r="560" fill="#121214"></circle>
+<circle cx="600" cy="600" r="512" fill="#18181B"></circle>
+<path d="M612 214 C742 196 806 292 884 352 C968 416 1010 512 966 612 C936 682 962 752 902 832 C834 922 716 906 628 944 C528 988 414 958 356 868 C316 806 236 776 226 676 C216 580 292 534 318 452 C352 342 466 234 612 214 Z" fill="#6E6C67"></path>
+<circle cx="596" cy="578" r="176" fill="#8A6413"></circle>
+<path d="M506 586 q34 34 68 0 M620 586 q34 34 68 0" fill="none" stroke="#2A1D05" stroke-width="18" stroke-linecap="round"></path>
+</g>
+<g fill="none" stroke="#6E6C67" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M700 330h34l-34 42h34"></path><path d="M764 256h48l-48 60h48"></path></g>
+</svg>
+<span style="position: absolute; left: 1000px; top: 420px; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 200px; line-height: 212px; font-weight: 600; letter-spacing: -0.05em; font-variant-numeric: tabular-nums">00:42</span><span style="font-size: 40px; font-weight: 500">Freitag, 1. Januar</span></span>
+</button>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["home","menue","schieben","schnell","alle","ruhe"],"default":"home"},"tageszeit":{"editor":"enum","options":["abends","morgens"],"default":"abends"},"$preview":{"width":1920,"height":1080}}'>
+const PLAY = 'M112 111v290c0 17.440 17 28.520 31 20.160l247.900-148.370c12.120-7.250 12.120-26.330 0-33.580L143 90.840c-14-8.360-31 2.720-31 20.160z';
+const VIDEO = 'M80 112h352a48 48 0 0148 48v192a48 48 0 01-48 48H80a48 48 0 01-48-48V160a48 48 0 0148-48zM216 192v128l104-64z';
+const TV = 'M64 96h384a32 32 0 0132 32v208a32 32 0 01-32 32H64a32 32 0 01-32-32V128a32 32 0 0132-32zM128 416h256';
+const PAD = 'M467.510 248.830c-18.400-83.180-45.690-136.240-89.430-149.170A91.500 91.500 0 00352 96c-26.890 0-48.110 16-96 16s-69.150-16-96-16a99.090 99.090 0 00-27.200 3.660C89 112.590 61.940 165.700 43.330 248.830c-19 84.910-15.560 152 21.580 164.880 26 9 49.250-9.610 71.270-37 25-31.200 55.790-40.800 119.820-40.800s93.620 9.600 118.660 40.800c22 27.410 46.110 45.790 71.420 37.160 41.020-14.010 40.440-79.130 21.430-165.040zM160 176v96M208 224h-96M292 224h.01M336 268h.01M336 180h.01M380 224h.01';
+const MUSIC = 'M192 218v-6c0-14.840 10-27 24.240-30.590l174.590-46.680A20 20 0 01416 154v22M416 295.940v80c0 13.910-8.930 25.590-22 30l-22 8c-25.900 8.720-52-10.420-52-38a33.370 33.370 0 0123-32l51-18.150c13.070-4.400 22-15.940 22-29.850V58a10 10 0 00-12.600-9.610L204 102a16.480 16.480 0 00-12 16v226c0 13.910-8.930 25.600-22 30l-52 18c-13.880 4.680-22 17.220-22 32 0 27.580 26.520 46.550 52 38l22-8c13.070-4.400 22-16.080 22-30v-80';
+const FOLDER = 'M64 192v-72a40 40 0 0140-40h75.890a40 40 0 0122.190 6.720l27.840 18.560a40 40 0 0022.190 6.720H408a40 40 0 0140 40v40M479.900 226.550L463.680 392a40 40 0 01-39.930 40H88.250a40 40 0 01-39.930-40L32.100 226.550A32 32 0 0164 192h384.100a32 32 0 0131.800 34.550z';
+const GLOBE = 'M256 48C141.130 48 48 141.130 48 256s93.130 208 208 208 208-93.130 208-208S370.870 48 256 48zM256 48c-58.070 0-112.670 93.130-112.670 208S197.930 464 256 464s112.670-93.130 112.670-208S314.070 48 256 48zM256 48v416M464 256H48';
+const SHOP = 'M448 448V240M64 240v208M96 64h320l48 112H48zM32 464h448M200 464V320h112v144';
+const PHOTO = 'M80 80h352a48 48 0 0148 48v256a48 48 0 01-48 48H80a48 48 0 01-48-48V128a48 48 0 0148-48zM336 176a32 32 0 1064 0 32 32 0 10-64 0M304 336l-90-90a32 32 0 00-44 0L32 368M224 432l124-124a32 32 0 0142-2l90 70';
+const SUN = 'M256 48v48M256 416v48M403 109l-34 34M143 369l-34 34M464 256h-48M96 256H48M403 403l-34-34M143 143l-34-34M176 256a80 80 0 10160 0 80 80 0 10-160 0';
+const MOON = 'M160 136c0-30.620 4.510-61.610 16-88C99.570 81.270 48 159.320 48 248c0 119.290 96.710 216 216 216 88.680 0 166.730-51.570 200-128-26.390 11.490-57.380 16-88 16-119.290 0-216-96.710-216-216z';
+const WIFI = 'M16 192S88 88 256 88s240 104 240 104M80 280s50-82 176-82 176 82 176 82M144 356s30-54 112-54 112 54 112 54M256 416h.01';
+const SOUND = 'M126 192H56a8 8 0 00-8 8v112a8 8 0 008 8h69.650a15.930 15.930 0 0110.140 3.540l91.470 74.890A8 8 0 00240 392V120a8 8 0 00-12.740-6.430l-91.470 74.890A15 15 0 01126 192zM320 320c9.740-19.380 16-40.840 16-64 0-23.480-6-44.420-16-64M368 368c19.480-33.920 32-64.060 32-112s-12-77.740-32-112';
+const SLIDERS = 'M368 128h80M64 128h240M368 384h80M64 384h240M208 256h240M64 256h80M304 128a32 32 0 1064 0 32 32 0 10-64 0M144 256a32 32 0 1064 0 32 32 0 10-64 0M304 384a32 32 0 1064 0 32 32 0 10-64 0';
+const POWER = 'M378 108a191.410 191.410 0 0170 148c0 106-86 192-192 192S64 362 64 256a192 192 0 0169-148M256 64v192';
+const MORE = [104, 256, 408].map((y) => [104, 256, 408].map((x) => 'M' + (x - 20) + ' ' + y + 'a20 20 0 1040 0 20 20 0 10-40 0').join('')).join('');
+const APPS = {
+  spiegelei: ['Spiegelei', '#FFB81F', '#1A1204', PLAY], youtube: ['YouTube', '#C2413F', '#FFFFFF', VIDEO], mediathek: ['Mediathek', '#3467C8', '#FFFFFF', TV],
+  musik: ['Musik', '#2B8A57', '#FFFFFF', MUSIC], spiele: ['Spiele', '#6A58C7', '#FFFFFF', PAD], alle: ['Alle Apps', '#5B5B63', '#FFFFFF', MORE],
+  filme: ['Filme', '#A04A93', '#FFFFFF', VIDEO], serien: ['Serien', '#B4552D', '#FFFFFF', TV], fotos: ['Fotos', '#1F7F8C', '#FFFFFF', PHOTO],
+  browser: ['Browser', '#3467C8', '#FFFFFF', GLOBE], dateien: ['Dateien', '#96690F', '#FFFFFF', FOLDER], store: ['Play Store', '#2B8A57', '#FFFFFF', SHOP],
+  radio: ['Radio', '#C2413F', '#FFFFFF', MUSIC], wetter: ['Wetter', '#1F7F8C', '#FFFFFF', SUN], fernsehen: ['Fernsehen', '#5B5B63', '#FFFFFF', TV]
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const start = props.start ?? 'home';
+    this.state = {
+      screen: start, focus: start === 'menue' || start === 'schieben' ? 'mediathek' : 'spiegelei', timer: 'Aus',
+      order: ['spiegelei', 'youtube', 'mediathek', 'musik', 'spiele', 'alle'],
+      weather: true, ring: true, greet: true, light: true
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const morning = (this.props.tageszeit ?? 'abends') === 'morgens';
+    const day = morning && s.light;
+    const c = day
+      ? { bg: '#F1F1F3', ink: '#141416', sub: '#5A5A61', card: '#FFFFFF', panel: '#FFFFFF', fill: '#ECECEF', plate: '#141416', onPlate: '#FFFFFF', pan: '#2A2A2F', panInner: '#37373D', track: '#DADADF', line: '#DCDCE1' }
+      : { bg: '#0C0C0E', ink: '#F7F5F0', sub: '#B4B2AC', card: '#18181B', panel: '#18181C', fill: '#26262B', plate: '#FFFFFF', onPlate: '#111113', pan: '#17171A', panInner: '#1F1F23', track: '#222226', line: '#34343A' };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = (screen) => () => this.setState({ screen });
+    const focus = (id) => () => { if (this.state.screen === 'home' || this.state.screen === 'alle') this.setState({ focus: id }); };
+    const moving = s.screen === 'schieben';
+    const btn = 'border: 0; outline: none; font-family: Inter, system-ui, sans-serif; ';
+    const iconBox = (bg, ink) => 'width: 88px; height: 88px; flex: none; border-radius: 26px; background: ' + bg + '; color: ' + ink + '; display: flex; align-items: center; justify-content: center';
+    const tile = (id) => {
+      const [name, bg, ink, icon] = APPS[id];
+      const on = s.focus === id;
+      return {
+        name, icon, hover: focus(id),
+        open: () => this.setState({ focus: id, screen: id === 'alle' ? 'alle' : 'menue' }),
+        iconStyle: iconBox(bg, ink),
+        style: btn + 'position: relative; box-sizing: border-box; height: 220px; padding: 28px; border-radius: 34px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; font-size: 30px; line-height: 36px; font-weight: 600; text-align: left; '
+          + 'background: ' + (on ? c.plate : c.card) + '; color: ' + (on ? c.onPlate : c.ink) + '; '
+          + (on ? 'z-index: 2; transform: ' + (moving ? 'translateY(-22px) scale(1.06)' : 'scale(1.04)') + '; box-shadow: 0 28px 56px rgba(0,0,0,' + (day ? '0.22' : '0.55') + '); ' : 'z-index: 1; transform: none; box-shadow: none; ' + (moving ? 'opacity: 0.5; ' : ''))
+          + (calm ? '' : 'transition: transform 180ms cubic-bezier(.23,1,.32,1), background 140ms, color 140ms;')
+      };
+    };
+    const chip = (id, wide) => btn + 'display: flex; align-items: center; justify-content: center; gap: 14px; height: 72px; ' + (wide ? 'padding: 0 32px; ' : 'width: 88px; padding: 0; ')
+      + 'border-radius: 26px; font-size: 28px; font-weight: 600; background: ' + (s.focus === id ? c.plate : 'transparent') + '; color: ' + (s.focus === id ? c.onPlate : c.ink) + ';';
+    const inputs = [['konsole', 'Konsole', true], ['hdmi2', 'HDMI 2', false], ['hdmi3', 'HDMI 3', false]].map(([id, name, live]) => ({ name, live, hover: focus(id), style: chip(id, true) }));
+    const tools = [['schnell', 'Schnellzugriff', SLIDERS, 'schnell'], ['ruhe', 'Ruhebild', MOON, 'ruhe'], ['aus', 'Ausschalten', POWER, 'home']].map(([id, name, icon, target]) => ({ name, icon, hover: focus(id), open: go(target), style: chip(id, false) }));
+    const move = (by) => () => {
+      const order = [...this.state.order];
+      const i = order.indexOf(this.state.focus);
+      const k = i + by;
+      if (i < 0 || k < 0 || k > order.length - 2) return;
+      [order[i], order[k]] = [order[k], order[i]];
+      this.setState({ order });
+    };
+    const rowBase = btn + 'height: 92px; padding: 0 32px; border-radius: 28px; text-align: left; font-size: 30px; font-weight: 600; ';
+    const names = { weather: 'Wetter', ring: 'Minuten am Pfannenrand', greet: 'Begrüßung', light: 'Tagsüber hell' };
+    const switches = Object.keys(names).map((key, i) => ({
+      name: names[key], on: s[key], toggle: () => this.setState({ [key]: !this.state[key] }),
+      style: btn + 'display: flex; align-items: center; justify-content: space-between; height: 86px; padding: 0 26px 0 30px; background: transparent; color: ' + c.ink + '; font-size: 28px; font-weight: 500; ' + (i ? 'border-top: 2px solid ' + c.line + ';' : ''),
+      track: 'box-sizing: border-box; width: 74px; height: 44px; padding: 4px; border-radius: 22px; display: flex; justify-content: ' + (s[key] ? 'flex-end' : 'flex-start') + '; background: ' + (s[key] ? '#34A853' : '#6B6B73')
+    }));
+    const minutes = morning ? 40 : 15;
+    const around = 2 * Math.PI * 280;
+    return {
+      c, root: 'position: relative; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; background: ' + c.bg + '; color: ' + c.ink,
+      showHome: s.screen !== 'alle' && s.screen !== 'ruhe', showDock: !moving, showMove: moving, showAll: s.screen === 'alle',
+      showMenu: s.screen === 'menue', showQuick: s.screen === 'schnell', showPanel: s.screen === 'menue' || s.screen === 'schnell', showRest: s.screen === 'ruhe',
+      weather: s.weather, ring: s.ring, greet: s.greet, arc: (around * minutes / 60).toFixed(0) + ' ' + around.toFixed(0),
+      time: morning ? '08:40' : '20:15', greeting: morning ? 'Guten Morgen' : 'Guten Rutsch', date: morning ? 'Samstag, 2. Januar' : 'Donnerstag, 31. Dezember',
+      weatherIcon: morning ? SUN : MOON, weatherText: morning ? '1°, sonnig' : '−2°, klar',
+      greetStyle: 'font-size: 36px; line-height: 44px; font-weight: 600; color: ' + (day ? '#8A5A00' : '#FFB81F'),
+      dateStyle: 'margin-top: 8px; display: flex; align-items: center; gap: 40px; font-size: 36px; line-height: 44px; font-weight: 500; color: ' + c.sub,
+      readyStyle: 'margin-top: 44px; align-self: flex-start; display: flex; align-items: center; gap: 16px; font-size: 28px; line-height: 36px; font-weight: 600; color: ' + c.ink,
+      favs: s.order.map(tile), allApps: Object.keys(APPS).filter((id) => id !== 'alle').map(tile), current: tile(APPS[s.focus] ? s.focus : 'spiegelei'),
+      inputs, tools, dock: 'display: flex; gap: 6px; padding: 8px; border-radius: 34px; background: ' + c.card,
+      goHome: () => this.setState({ screen: 'home' }), startMove: go('schieben'), moveLeft: move(-1), moveRight: move(1),
+      moveBtn: btn + 'width: 88px; height: 88px; padding: 0; border-radius: 30px; display: flex; align-items: center; justify-content: center; background: ' + c.fill + '; color: ' + c.ink,
+      doneBtn: btn + 'height: 88px; padding: 0 40px; border-radius: 30px; font-size: 30px; font-weight: 700; background: #FFB81F; color: #1A1204',
+      hintStyle: 'margin-left: 16px; font-size: 28px; color: ' + c.sub,
+      backBtn: btn + 'height: 72px; padding: 0 34px; border-radius: 26px; font-size: 28px; font-weight: 600; background: ' + c.fill + '; color: ' + c.ink,
+      veil: btn + 'position: absolute; inset: 0; width: 100%; background: ' + (day ? 'rgba(20,20,22,0.35)' : 'rgba(8,8,10,0.68)'),
+      panel: 'position: absolute; right: 48px; top: 48px; bottom: 48px; width: 660px; box-sizing: border-box; padding: 48px 44px; border-radius: 48px; display: flex; flex-direction: column; gap: 40px; box-shadow: 0 30px 80px rgba(0,0,0,0.5); background: ' + c.panel + '; color: ' + c.ink,
+      row: rowBase + 'background: ' + c.fill + '; color: ' + c.ink, rowOn: rowBase + 'background: ' + c.plate + '; color: ' + c.onPlate, rowRed: rowBase + 'background: ' + (day ? '#FBE4E2' : '#3A1E1D') + '; color: ' + (day ? '#A32018' : '#FFB4AC'),
+      links: [['WLAN', WIFI], ['Ton', SOUND], ['Bild', TV]].map(([name, icon]) => ({ name, icon, style: btn + 'box-sizing: border-box; height: 148px; padding: 22px 24px; border-radius: 30px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-size: 28px; font-weight: 600; background: ' + c.fill + '; color: ' + c.ink })),
+      label: 'padding-left: 4px; font-size: 28px; line-height: 34px; font-weight: 600; color: ' + c.sub,
+      segment: 'display: flex; padding: 8px; border-radius: 30px; background: ' + c.fill,
+      timers: ['Aus', '30 min', '60 min', '90 min'].map((name) => ({ name, set: () => this.setState({ timer: name }), style: btn + 'flex: 1; height: 72px; border-radius: 24px; font-size: 26px; font-weight: 600; background: ' + (s.timer === name ? '#FFB81F' : 'transparent') + '; color: ' + (s.timer === name ? '#1A1204' : c.ink) })),
+      group: 'display: flex; flex-direction: column; border-radius: 30px; overflow: hidden; background: ' + c.fill, switches
+    };
+  }
+}
+</script>
+</body>
+</html>

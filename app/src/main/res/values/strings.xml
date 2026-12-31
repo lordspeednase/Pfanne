@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pfanne</string>
+    <string name="service_label">Pfanne: Home-Taste</string>
+    <string name="service_description">Damit öffnet die Home-Taste die Pfanne statt Google TV. Dafür sieht die Pfanne Tastendrücke und merkt sich davon nur die Home-Taste. Was auf dem Bildschirm steht, kann sie nicht lesen, und nichts wird verschickt.</string>
+</resources>

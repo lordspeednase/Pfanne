@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ionicons 7.4.0 (MIT): information-circle-outline -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:pathData="M 248,64 C 146.39,64 64,146.39 64,248 S 146.39,432 248,432 S 432,349.61 432,248 S 349.61,64 248,64 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="32"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M 220,220 L 252,220 L 252,336"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="32"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M 208,340 L 296,340"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="32"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M 248,130 C 243.43,130 238.95,131.20 235,133.48 S 227.76,139.04 225.48,143 S 222,151.43 222,156 S 223.20,165.04 225.48,169 S 231.04,176.23 235,178.51 S 243.43,182 248,182 S 257.04,180.79 261,178.51 S 268.23,172.95 270.51,169 S 274,160.56 274,156 S 272.79,146.95 270.51,143 S 264.95,135.76 261,133.48 S 252.56,130 248,130 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
