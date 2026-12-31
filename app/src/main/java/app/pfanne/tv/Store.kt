@@ -40,6 +40,48 @@ class Store(context: Context) {
         get() = preferences.getLong("last_catch_at", 0)
         set(value) = preferences.edit().putLong("last_catch_at", value).apply()
 
+    // The start page.
+
+    /** The apps on the start page, in order; null until the first start has chosen some. */
+    var favourites: List<String>?
+        get() = preferences.getString("favourites", null)?.split('\n')?.filter { it.isNotBlank() }
+        set(value) = preferences.edit().putString("favourites", value?.joinToString("\n")).apply()
+
+    /** Opened when the TV is switched on; null for the start page. */
+    var startApp: String?
+        get() = preferences.getString("start_app", null)
+        set(value) = preferences.edit().putString("start_app", value).apply()
+
+    var showWeather: Boolean
+        get() = preferences.getBoolean("weather", true)
+        set(value) = preferences.edit().putBoolean("weather", value).apply()
+
+    var showRing: Boolean
+        get() = preferences.getBoolean("ring", true)
+        set(value) = preferences.edit().putBoolean("ring", value).apply()
+
+    var showGreeting: Boolean
+        get() = preferences.getBoolean("greeting", true)
+        set(value) = preferences.edit().putBoolean("greeting", value).apply()
+
+    var lightByDay: Boolean
+        get() = preferences.getBoolean("light_by_day", true)
+        set(value) = preferences.edit().putBoolean("light_by_day", value).apply()
+
+    /** Where the weather is asked for; null until chosen, and nothing goes online before. */
+    var place: Place?
+        get() = Place.parse(preferences.getString("place", null))
+        set(value) = preferences.edit().putString("place", value?.store()).apply()
+
+    var weather: Weather?
+        get() = Weather.parse(preferences.getString("weather_now", null))
+        set(value) = preferences.edit().putString("weather_now", value?.store()).apply()
+
+    /** When the sleep timer switches the TV off, in wall-clock time; 0 for never. */
+    var sleepAt: Long
+        get() = preferences.getLong("sleep_at", 0)
+        set(value) = preferences.edit().putLong("sleep_at", value).apply()
+
     var repairs: Int
         get() = preferences.getInt("repairs", 0)
         set(value) = preferences.edit().putInt("repairs", value).apply()

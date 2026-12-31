@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.pfanne.tv.BuildConfig
 import app.pfanne.tv.HomeService
 import app.pfanne.tv.Inputs
 import app.pfanne.tv.Journal
@@ -183,7 +184,7 @@ fun TestContent(state: TestState, inputs: List<TvInput>, inputsReadable: Boolean
     Row(Modifier.fillMaxSize().background(Palette.Background).padding(start = 48.dp, end = 48.dp)) {
         Column(Modifier.width(330.dp).fillMaxHeight().padding(vertical = 40.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(state.clock, color = Palette.Label, fontSize = 72.sp, lineHeight = 76.sp, letterSpacing = (-3).sp, fontFamily = InterDisplay, fontWeight = FontWeight.Bold)
-            Text("Pfanne, Testversion", color = Palette.Yolk, fontSize = 17.sp, fontFamily = InterText, fontWeight = FontWeight.SemiBold)
+            Text("Home-Taste und Test", color = Palette.Yolk, fontSize = 17.sp, fontFamily = InterText, fontWeight = FontWeight.SemiBold)
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 Image(painterResource(R.drawable.pan_hero), contentDescription = null, modifier = Modifier.size(200.dp))
             }
@@ -194,7 +195,7 @@ fun TestContent(state: TestState, inputs: List<TvInput>, inputsReadable: Boolean
                     !state.switchedOn -> "Schalte zuerst die Bedienungshilfe ein."
                     !state.running -> "Die Bedienungshilfe startet …"
                     !state.works -> "Drück jetzt Home auf der Fernbedienung."
-                    else -> "Home klappt. Probier jetzt die Eingänge und das Ausschalten."
+                    else -> "Home klappt. Mit Zurück kommst du zur Startseite."
                 },
                 color = Palette.Label, fontSize = 20.sp, lineHeight = 27.sp, fontFamily = InterDisplay, fontWeight = FontWeight.SemiBold
             )
@@ -253,7 +254,7 @@ fun TestContent(state: TestState, inputs: List<TvInput>, inputsReadable: Boolean
                     ) { actions.openInput(input) }
                 }
             }
-            SettingsGroup("Fernseher") {
+            SettingsGroup("Fernseher", "Pfanne ${BuildConfig.VERSION_NAME}, freie Software (GPL-3.0). Wetterdaten: Open-Meteo.com (CC BY 4.0).") {
                 SettingRow("Ausschalten testen", RowEnd.Open, hint = "Mit der Fernbedienung wieder an", onClick = actions.switchOff)
                 RowDivider()
                 SettingRow("Protokoll als QR-Code", RowEnd.Open, onClick = actions.report)

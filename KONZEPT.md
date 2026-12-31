@@ -19,7 +19,8 @@ Genaue Maße, Farben und Abläufe stehen in [`docs/konzept/Startseite.dc.html`](
 - Große Uhr, darüber eine Begrüßung nach Tageszeit und Anlass („Guten Morgen“, „Guten Rutsch“), darunter
   Datum und Wetter.
 - Spiegelei in der Pfanne. Der gelbe Ring am Rand zeigt die Minuten der Stunde.
-- „Bereit zum Spiegeln“ mit grünem Punkt, wenn Spiegelei installiert ist und läuft.
+- „Bereit zum Spiegeln“ mit grünem Punkt, wenn Spiegelei installiert ist und läuft (Spiegelei muss das erst
+  noch melden, siehe AGENTS.md).
 - Eine Reihe mit den eigenen Apps (das App-Symbol auf einer ruhigen Kachel, nicht das bunte Banner), am Ende
   „Alle Apps“.
 - Unten links die HDMI-Eingänge mit grünem Punkt bei Signal, unten rechts Schnellzugriff, Ruhebild und
@@ -36,14 +37,16 @@ Genaue Maße, Farben und Abläufe stehen in [`docs/konzept/Startseite.dc.html`](
 - Ruhebild: schwarz, das Ei schläft. Es wandert langsam, damit nichts einbrennt.
 - Home lange drücken öffnet immer Google TV.
 
-## Noch offen, klärt die Testversion
+## Was die Testversion auf dem TCL geklärt hat
 
-- Kommt die Home-Taste des TCL bei der Bedienungshilfe an? Bleibt die Freigabe nach Neustart und Standby?
-- Zeigt der TCL Apps seine Eingänge, meldet er ein Signal, und lässt er sich umschalten?
-- Schaltet „Ausschalten“ den Fernseher wirklich aus? Davon hängt der Sleeptimer ab.
+- Die Home-Taste kommt bei der Bedienungshilfe an. Ob die Freigabe über Tage hält, zeigt erst die Zeit.
+- Die Eingänge sind sichtbar und lassen sich öffnen. Ohne eingeschaltetes Gerät melden alle HDMI-Eingänge
+  „Standby“. Ob der grüne Punkt stimmt, zeigt sich erst mit laufender Konsole. AV meldet immer ein Signal und
+  fehlt deshalb auf der Startseite.
+- „Ausschalten“ funktioniert, der Sleeptimer nutzt denselben Weg.
 
 ## Entscheidungen
 
 - Der Startbildschirm von Google TV bleibt installiert und an. Erst wenn Home sicher bei der Pfanne landet,
   reden wir über das Abschalten per ADB.
-- Wetter braucht Internet und den Ort. Beides kommt erst mit der Startseite und ist abschaltbar.
+- Wetter braucht Internet und den Ort. Beides ist abschaltbar, ohne Ort fragt die Pfanne nichts ab.

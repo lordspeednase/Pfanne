@@ -6,6 +6,10 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only for the weather, and only once the person has chosen a place. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- "Deinstallieren" in an app's menu; Android asks before anything happens. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Lets Pfanne turn its own accessibility service back on when the TV forgets it. Android never
          grants this by itself or on a dialog: only adb can, once (README). Used for nothing else. -->
     <uses-permission
@@ -13,6 +17,16 @@
         tools:ignore="ProtectedPermissions" />
 
     <queries>
+        <package android:name="app.spiegelei.tv" />
+        <!-- The apps to show. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <!-- The TV's own home screen, to know when it comes up. -->
         <intent>
             <action android:name="android.intent.action.MAIN" />

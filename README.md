@@ -3,20 +3,28 @@
 Ein Startbildschirm für Fernseher mit Android TV und Google TV: nur deine Apps, keine Werbung und keine
 Vorschläge. Gehört zu [Spiegelei](https://github.com/lordspeednase/Spiegelei).
 
-![So soll die Startseite aussehen](docs/konzept/startseite.png)
+![Die Startseite im Entwurf](docs/konzept/startseite.png)
 
-**Stand: Testversion 0.1.** Sie prüft erst, was auf dem Fernseher überhaupt geht: die Home-Taste, das
-Umschalten auf HDMI und das Ausschalten. Die Startseite aus dem [Konzept](KONZEPT.md) kommt danach.
+## Was sie kann
 
-## Testen
+- Große Uhr, Begrüßung, Datum und Wetter. Der gelbe Ring am Pfannenrand zeigt die Minuten.
+- Deine Apps in einer Reihe, der Rest unter „Alle Apps“. OK lange drücken öffnet das Menü einer App:
+  verschieben, auf die Startseite oder herunter, beim Einschalten öffnen, App-Info, deinstallieren.
+- HDMI-Eingänge direkt auf der Startseite, mit grünem Punkt bei Signal.
+- Schnellzugriff mit WLAN, Ton, Bild und Sleeptimer. Dazu ein Ruhebild und Ausschalten.
+- Tagsüber hell, abends dunkel (abschaltbar).
 
-1. `Pfanne-v0.1.0.apk` auf dem Fernseher installieren und öffnen.
-2. **Bedienungshilfe** einschalten: Einstellungen → System → Bedienungshilfen → „Pfanne: Home-Taste“.
-3. Home auf der Fernbedienung drücken. Die Pfanne muss aufgehen, auch aus einer anderen App heraus.
-4. Eingänge und Ausschalten ausprobieren.
-5. „Protokoll als QR-Code“ öffnen und fotografieren, oder es am PC auslesen (siehe unten).
+## Einrichten
 
-**Home lange drücken öffnet immer Google TV.** Mit „Pfanne an“ → aus gehört Home wieder ganz Google TV.
+1. `Pfanne-v1.0.0.apk` auf dem Fernseher installieren und öffnen. Sie geht über die Testversion 0.1.0 drüber.
+2. „Home-Taste einrichten“ öffnen und die **Bedienungshilfe** einschalten: Einstellungen → System →
+   Bedienungshilfen → „Pfanne: Home-Taste“.
+3. Home auf der Fernbedienung drücken. Die Pfanne geht auf, auch aus einer anderen App heraus.
+4. Für das Wetter: Schnellzugriff → Wetter → Ort suchen. Kleine Orte kennt der Wetterdienst manchmal nicht,
+   dann hilft der nächstgrößere.
+
+**Home lange drücken öffnet immer Google TV.** Mit „Pfanne an“ → aus (Schnellzugriff →
+„Home-Taste und Test“) gehört Home wieder ganz Google TV.
 
 ## Einmal am PC: die Freigabe schützen
 
@@ -28,7 +36,7 @@ einschalten darf, braucht sie einmal eine Erlaubnis über ADB:
 2. Am PC die [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) laden, dann:
 
        adb connect IP-DES-TVS:5555
-       adb install -r Pfanne-v0.1.0.apk
+       adb install -r Pfanne-v1.0.0.apk
        adb shell pm grant app.pfanne.tv android.permission.WRITE_SECURE_SETTINGS
 
    Am Fernseher erscheint beim ersten Mal eine Frage, die du bestätigst. Klappt Port 5555 nicht, geht es
@@ -41,11 +49,13 @@ Protokoll am PC lesen: `adb shell dumpsys activity service app.pfanne.tv/.HomeSe
 ## Was die Pfanne sieht
 
 Die Bedienungshilfe sieht Tastendrücke und merkt sich davon nur die Home-Taste. Fenster meldet Android ihr
-nur vom Startbildschirm des Fernsehers. Bildschirminhalte kann sie nicht lesen. Die App hat keine
-Internet-Berechtigung, es verlässt also nichts den Fernseher.
+nur vom Startbildschirm des Fernsehers. Bildschirminhalte kann sie nicht lesen.
+
+Ins Internet geht sie nur für das Wetter, und nur wenn du einen Ort eingestellt hast: Dann fragt sie
+[Open-Meteo](https://open-meteo.com) nach dem Wetter dort. Sonst verlässt nichts den Fernseher.
 
 ## Lizenz
 
 [GPL-3.0](LICENSE). Teile der Oberfläche stammen aus Spiegelei und damit aus
 [CastBay](https://github.com/weenas/castbay). Symbole: Ionicons (MIT). Schrift: Inter (OFL). QR-Code: ZXing
-(Apache 2.0). Die Texte liegen in `app/src/main/assets/licenses`.
+(Apache 2.0). Wetterdaten: [Open-Meteo](https://open-meteo.com) (CC BY 4.0). Die Texte liegen in `app/src/main/assets/licenses`.

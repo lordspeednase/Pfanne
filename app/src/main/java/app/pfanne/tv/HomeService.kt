@@ -1,16 +1,20 @@
 package app.pfanne.tv
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.KeyEvent
+
 import android.view.accessibility.AccessibilityEvent
+import android.widget.Toast
 import java.io.FileDescriptor
 import java.io.PrintWriter
 
@@ -24,6 +28,21 @@ class HomeService : AccessibilityService() {
     private val guard = HomePolicy.LoopGuard()
     private lateinit var store: Store
     private var googleHomes: Set<ComponentName> = emptySet()
+    private var taughtDown: Int? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val sleep = Runnable {
+        store.sleepAt = 0
+        Journal.note(this, "Sleeptimer: Ausschalten ${if (switchOff()) "angenommen" else "abgelehnt"}")
+    }
+    private val sleepWarning = Runnable {
+        Toast.makeText(this, "Der Fernseher geht in einer Minute aus. Abbrechen kannst du es in der Pfanne.", Toast.LENGTH_LONG).show()
+    }
+    private val screenOn = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            // A moment later: a cast may have woken the TV, and then Spiegelei is in front.
+            handler.postDelayed({ if (MainActivity.inFront) openStartApp() }, WAKE_MS)
+        }
+    }
 
     override fun onServiceConnected() {
         store = Store(this)
@@ -33,11 +52,35 @@ class HomeService : AccessibilityService() {
         serviceInfo = serviceInfo.apply { packageNames = googleHomes.map { it.packageName }.distinct().toTypedArray() }
         Journal.note(this, "Bedienungshilfe läuft. Startbildschirme des TVs: ${googleHomes.joinToString { it.flattenToShortString() }.ifEmpty { "keine" }}")
         SelfRepair.schedule(this)
+        registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON))
+        planSleep()
         // The TV was just switched on: its own home screen is up or about to be.
         if (store.enabled && store.catchGoogle && SystemClock.elapsedRealtime() < JUST_BOOTED_MS) {
             Journal.note(this, "TV gerade eingeschaltet, Pfanne öffnet")
             openPfanne(this)
+            handler.postDelayed({ if (MainActivity.inFront) openStartApp() }, WAKE_MS)
         }
+    }
+
+    private fun openStartApp() {
+        val app = store.startApp ?: return
+        Journal.note(this, "Eingeschaltet, öffnet ${app.substringBefore('/')}")
+        Apps.open(this, app)
+    }
+
+    /** Sets the sleep timer from the store, after a change or a restart of this service. */
+    fun planSleep() {
+        handler.removeCallbacks(sleep)
+        handler.removeCallbacks(sleepWarning)
+        val left = store.sleepAt - System.currentTimeMillis()
+        if (store.sleepAt <= 0) return
+        if (left <= 0) {
+            // Missed while the TV was off: it did go off, so there is nothing left to do.
+            store.sleepAt = 0
+            return
+        }
+        handler.postDelayed(sleep, left)
+        if (left > SLEEP_WARNING_MS) handler.postDelayed(sleepWarning, left - SLEEP_WARNING_MS)
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
@@ -47,6 +90,12 @@ class HomeService : AccessibilityService() {
             store.taughtKey = if (event.keyCode == KeyEvent.KEYCODE_HOME) 0 else event.keyCode
             Journal.note(this, "Taste gelernt: ${KeyEvent.keyCodeToString(event.keyCode)} (${event.keyCode}, Scan ${event.scanCode})")
             store.lastHomeAt = System.currentTimeMillis()
+            taughtDown = event.keyCode
+            return true
+        }
+        // Its release belongs to the lesson too, or Android would go Home with it.
+        if (!isDown && event.keyCode == taughtDown) {
+            taughtDown = null
             return true
         }
         if (!store.enabled) return false
@@ -87,6 +136,8 @@ class HomeService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         running = null
+        handler.removeCallbacksAndMessages(null)
+        runCatching { unregisterReceiver(screenOn) }
         Journal.note(this, "Bedienungshilfe wurde beendet")
         return super.onUnbind(intent)
     }
@@ -101,6 +152,8 @@ class HomeService : AccessibilityService() {
     companion object {
         private const val JUST_BOOTED_MS = 120_000L
         private const val TEACH_MS = 10_000L
+        private const val WAKE_MS = 2_500L
+        private const val SLEEP_WARNING_MS = 60_000L
 
         /** The connected service; null while the TV has it off. */
         @Volatile var running: HomeService? = null
@@ -141,7 +194,11 @@ class HomeService : AccessibilityService() {
         /** Whether the TV's own home screen could be opened. */
         fun openGoogle(context: Context): Boolean {
             googleWanted = true
-            for (home in homes(context)) {
+            // Android's own choice first; others, such as a recovery screen, only if that fails.
+            val preferred = context.packageManager.resolveActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY
+            )?.activityInfo?.let { ComponentName(it.packageName, it.name) }
+            for (home in homes(context).sortedByDescending { it == preferred }) {
                 val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 if (runCatching { context.startActivity(intent) }.isSuccess) return true
             }

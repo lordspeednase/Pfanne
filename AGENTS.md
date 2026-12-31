@@ -5,13 +5,25 @@ API 30, Realtek). Erst [KONZEPT.md](KONZEPT.md) lesen, dann den Stand unten.
 
 ## Stand
 
-0.1.0 ist eine Testversion für Home-Taste, HDMI und Ausschalten. Im Emulator (Android 10) geprüft: Home kurz
-und lang über eine nachgebildete Fernbedienung, Auffangen von Google TV, Selbstreparatur, Protokoll. **Auf dem
-TCL noch nicht getestet.** Nächster Schritt: genau das tun, Ergebnisse unten eintragen, dann die Startseite bauen.
+1.0.0: Startseite, Alle Apps, App-Menü, Verschieben, Schnellzugriff, Sleeptimer, Ruhebild, Wetter. Im Emulator
+(Android 10) geprüft, auch als signierter Build, das Update von 0.1.0 und der Neustart. **Auf dem TCL noch nicht
+getestet.** Die Wetterabfrage lief in der Bauumgebung nicht durch (Tageslimit), nur das Lesen der Antwort ist
+mit Tests abgedeckt.
 
-### Ergebnisse auf dem TCL
+### Ergebnisse auf dem TCL (0.1.0)
 
-- (noch leer)
+- Home kommt als KEYCODE_HOME an (Scan 102), kurz und lang. Google TV wird aufgefangen.
+- Startbildschirm: `com.google.android.apps.tv.launcherx/.home.HomeActivity`, dazu
+  `com.google.android.tungsten.setupwraith/.RecoveryActivity`.
+- HDMI-Eingänge öffnen sich (`com.tcl.tv/.TVActivity`). Alle meldeten STANDBY, AV immer ON. Ob ein
+  eingeschaltetes Gerät ON meldet, ist offen.
+- Ausschalten über `GLOBAL_ACTION_LOCK_SCREEN` klappt.
+- Die Erlaubnis für die Selbstreparatur war dort nicht erteilt.
+
+### Offen
+
+- Spiegelei meldet noch nicht, ob es bereit ist. Die Pfanne fragt `content://app.spiegelei.tv.status`,
+  `call("status")`, und erwartet ein Bundle mit `ready` (Boolean). Ohne Antwort zeigt sie nichts an.
 
 ## Zusammenarbeit
 
@@ -45,5 +57,11 @@ JDK 21, Android SDK 37, Build-Tools 36.1.0. Kein NDK nötig, läuft auch direkt 
   Android, mit Tests.
 - `SelfRepair.kt`: schaltet nur die eigene Bedienungshilfe wieder ein. Andere Einträge bleiben stehen.
 - `Inputs.kt`: HDMI über `TvInputManager`. `Report.kt`: Protokoll als Text und QR-Code (`tools/protokoll.py` liest ihn).
-- `ui/`: Bausteine aus Spiegelei (`Parts.kt`, `Pressable.kt`, `Theme.kt`) und der Testbildschirm.
-- Keine Internet-Berechtigung hinzufügen, bevor Wetter oder Updates wirklich gebaut werden.
+- `HomeModel.kt`: Zustand der Oberfläche (welche Seite, Reihenfolge der Apps, wo der Fokus war).
+  `Apps.kt`: installierte Apps. `Weather.kt`: Open-Meteo. `Greeting.kt`: Begrüßung und hell/dunkel.
+- `ui/StartPage.kt`: Startseite und Alle Apps. `ui/Panels.kt`: App-Menü, Schnellzugriff, Ort, Ruhebild.
+  `ui/Look.kt`: Farben hell und dunkel. `ui/TestScreen.kt`: „Home-Taste und Test“ mit Protokoll.
+  `Parts.kt`, `Pressable.kt`, `Theme.kt` stammen aus Spiegelei.
+- Internet nur für das Wetter. Keine weiteren Abfragen ohne Absprache.
+- Im langsamen Emulator wiederholt eine nachgebildete Fernbedienung Pfeiltasten. Für einzelne Schritte
+  `input keyevent` nehmen, nur Home braucht die echte Taste.
