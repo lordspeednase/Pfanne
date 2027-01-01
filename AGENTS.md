@@ -5,13 +5,14 @@ API 30, Realtek). Erst [KONZEPT.md](KONZEPT.md) lesen, dann den Stand unten.
 
 ## Stand
 
-1.0.0: Startseite, Alle Apps, App-Menü, Verschieben, Schnellzugriff, Sleeptimer, Ruhebild, Wetter. Im Emulator
-(Android 10) geprüft, auch als signierter Build, das Update von 0.1.0 und der Neustart. **Auf dem TCL noch nicht
-getestet.** Die Wetterabfrage lief in der Bauumgebung nicht durch (Tageslimit), nur das Lesen der Antwort ist
-mit Tests abgedeckt.
+1.1.0: Empfehlungen von Netflix, YouTube und Disney+ (bewusst nur diese drei, `Suggestions.APPS`) und Spotify-Karte.
+Im Emulator (Android 10) mit nachgebauten Apps geprüft, auch als signierter Build und als Update von 1.0.0. **1.1.0 auf
+dem TCL noch nicht getestet:** Was die echten Apps liefern und ob der TV eine Seite für den Benachrichtigungszugriff
+hat, ist offen. Die Testseite und das Protokoll zeigen die Anzahl je App.
 
-### Ergebnisse auf dem TCL (0.1.0)
+### Ergebnisse auf dem TCL
 
+- 1.0.0 läuft, das Wetter kommt an. Punkt bei laufender Konsole und Sleeptimer sind noch nicht getestet.
 - Home kommt als KEYCODE_HOME an (Scan 102), kurz und lang. Google TV wird aufgefangen.
 - Startbildschirm: `com.google.android.apps.tv.launcherx/.home.HomeActivity`, dazu
   `com.google.android.tungsten.setupwraith/.RecoveryActivity`.
@@ -62,6 +63,9 @@ JDK 21, Android SDK 37, Build-Tools 36.1.0. Kein NDK nötig, läuft auch direkt 
 - `ui/StartPage.kt`: Startseite und Alle Apps. `ui/Panels.kt`: App-Menü, Schnellzugriff, Ort, Ruhebild.
   `ui/Look.kt`: Farben hell und dunkel. `ui/TestScreen.kt`: „Home-Taste und Test“ mit Protokoll.
   `Parts.kt`, `Pressable.kt`, `Theme.kt` stammen aus Spiegelei.
-- Internet nur für das Wetter. Keine weiteren Abfragen ohne Absprache.
+- `Suggestions.kt`: liest „Weiterschauen“ und Vorschau-Kanäle (`READ_TV_LISTINGS`, ohne Filter in der Abfrage und mit
+  genannten Spalten, sonst lehnen manche TVs ab). `Pictures.kt`: Bilder dazu. `Music.kt`: Spotify über `MediaSession`.
+  `MusicAccess` ist nur die Erlaubnis dafür und meldet sich sofort ab. `ui/Shelf.kt`: beides auf der Startseite.
+- Internet nur für das Wetter und die Bilder zu Empfehlungen und Liedern. Keine weiteren Abfragen ohne Absprache.
 - Im langsamen Emulator wiederholt eine nachgebildete Fernbedienung Pfeiltasten. Für einzelne Schritte
   `input keyevent` nehmen, nur Home braucht die echte Taste.

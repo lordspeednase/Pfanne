@@ -118,6 +118,7 @@ internal fun BoxScope.AppMenu(model: HomeModel) {
             } else {
                 MenuRow("Auf die Startseite", Modifier.focusRequester(first), onClick = model::toggleFavourite)
             }
+            if (model.canRecommend(app)) MenuRow("Empfehlungen zeigen", checked = model.recommends(app), onClick = model::toggleTitles)
             MenuRow("Beim Einschalten öffnen", checked = model.startApp == app.id, onClick = model::toggleStartApp)
             MenuRow("App-Info", onClick = model::showInfo)
             if (app.removable) MenuRow("Deinstallieren", background = look.danger, ink = look.onDanger, onClick = model::uninstall)
@@ -175,6 +176,7 @@ internal fun BoxScope.QuickPanel(model: HomeModel) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(look.fill)) {
                 SwitchRow("Wetter", model.showWeather && model.place != null, model::toggleWeather)
                 if (model.showWeather) model.place?.let { ValueRow("Ort", it.name) { model.show(Screen.PLACE) } }
+                SwitchRow("Spotify-Karte", model.showMusic && model.musicAllowed, model::toggleMusic)
                 SwitchRow("Minuten am Pfannenrand", model.showRing, model::toggleRing)
                 SwitchRow("Begrüßung", model.showGreeting, model::toggleGreeting)
                 SwitchRow("Tagsüber hell", model.lightByDay, model::toggleLight)
@@ -293,6 +295,29 @@ internal fun PlacePage(model: HomeModel) {
         }
         Spacer(Modifier.weight(1f))
         Words("Die Pfanne fragt dafür alle 30 Minuten bei Open-Meteo.com nach und schickt nur den Ort mit.", 13, look.quiet, line = 18, lines = 2)
+    }
+}
+
+/** For TVs without a settings page for it: the one command that lets Pfanne see what Spotify plays. */
+@Composable
+internal fun MusicAccessPage() {
+    val look = LocalLook.current
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    Column(Modifier.fillMaxSize().padding(48.dp).width(760.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Text(
+            "Spotify-Karte einrichten", color = look.ink, fontSize = 38.sp, lineHeight = 42.sp, letterSpacing = (-1.3).sp, fontFamily = InterDisplay,
+            fontWeight = FontWeight.Bold, modifier = Modifier.focusRequester(focus).focusable()
+        )
+        Words("Dein TV hat dafür keine eigene Einstellung. Am PC geht es einmal mit diesem Befehl:", 17, look.ink, line = 25, lines = 2)
+        Text(
+            "adb shell cmd notification allow_listener\napp.pfanne.tv/app.pfanne.tv.MusicAccess", color = look.greeting, fontSize = 19.sp, lineHeight = 28.sp,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+        )
+        Words(
+            "Android verrät nur Apps mit Zugriff auf Benachrichtigungen, was gerade läuft. Die Pfanne nutzt das nur für Spotify und liest keine " +
+                "Benachrichtigungen. Wie du den PC mit dem TV verbindest, steht auf GitHub in der Anleitung.", 15, look.quiet, line = 22, lines = 4
+        )
     }
 }
 

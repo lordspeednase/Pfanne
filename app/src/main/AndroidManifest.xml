@@ -6,8 +6,10 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Only for the weather, and only once the person has chosen a place. -->
+    <!-- For the weather, once the person has chosen a place, and for the pictures of recommended titles. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- What Netflix, YouTube and Disney+ recommend to the TV's home screen. Android asks the person. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
     <!-- "Deinstallieren" in an app's menu; Android asks before anything happens. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Lets Pfanne turn its own accessibility service back on when the TV forgets it. Android never
@@ -78,6 +80,17 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/home_service" />
+        </service>
+
+        <!-- The access that lets Android say what Spotify plays; see MusicAccess. -->
+        <service
+            android:name=".MusicAccess"
+            android:exported="true"
+            android:label="@string/music_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
         </service>
 
         <service

@@ -77,6 +77,19 @@ class Store(context: Context) {
         get() = Weather.parse(preferences.getString("weather_now", null))
         set(value) = preferences.edit().putString("weather_now", value?.store()).apply()
 
+    /** Apps whose recommendations were switched off, by package. */
+    var quietApps: Set<String>
+        get() = preferences.getString("quiet_apps", null)?.split('\n')?.filter { it.isNotBlank() }?.toSet().orEmpty()
+        set(value) = preferences.edit().putString("quiet_apps", value.joinToString("\n")).apply()
+
+    var showMusic: Boolean
+        get() = preferences.getBoolean("music", true)
+        set(value) = preferences.edit().putBoolean("music", value).apply()
+
+    /** The hints to set something up, once answered, don't come back. */
+    fun answered(hint: String) = preferences.getBoolean("answered_$hint", false)
+    fun answer(hint: String) = preferences.edit().putBoolean("answered_$hint", true).apply()
+
     /** When the sleep timer switches the TV off, in wall-clock time; 0 for never. */
     var sleepAt: Long
         get() = preferences.getLong("sleep_at", 0)

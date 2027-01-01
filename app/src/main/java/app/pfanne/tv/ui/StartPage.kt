@@ -1,11 +1,14 @@
 package app.pfanne.tv.ui
 
 import android.view.KeyEvent as NativeKeyEvent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -40,7 +43,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -75,6 +80,9 @@ import app.pfanne.tv.R
 import app.pfanne.tv.Screen
 import app.pfanne.tv.Signal
 import app.pfanne.tv.Sky
+import app.pfanne.tv.Title
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -95,7 +103,8 @@ fun StartPage(model: HomeModel) {
                 Screen.ALL -> AllApps(model)
                 Screen.REST -> RestScreen(model)
                 Screen.PLACE -> PlacePage(model)
-                Screen.HOME_KEY -> TestScreen()
+                Screen.HOME_KEY -> TestScreen(model)
+                Screen.MUSIC_ACCESS -> MusicAccessPage()
                 // An app's menu stays over the page it was opened from.
                 Screen.MENU -> if (model.menuOverAll) AllApps(model) else Home(model)
                 else -> Home(model)
@@ -121,19 +130,53 @@ private fun Home(model: HomeModel) {
     val moved = model.chosen?.id
     // Android puts the focus somewhere by itself at first; only what comes after counts.
     var settled by remember { mutableStateOf(false) }
+    // The app someone stopped at, with what it recommends; null shows the clock and the pan.
+    var stoppedAt by remember { mutableStateOf<String?>(null) }
+    var shelf by remember { mutableStateOf<Recommended?>(null) }
+    val firstTitle = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    val still = LocalReducedMotion.current
     fun note(id: String) {
-        if (settled && model.screen == Screen.HOME) model.lastFocus = id
+        if (settled && model.screen == Screen.HOME) {
+            model.lastFocus = id
+            stoppedAt = id
+        }
     }
+    fun recommended(id: String?) = favourites.firstOrNull { it.id == id }?.let { app -> model.titles(app).takeIf { it.isNotEmpty() }?.let { Recommended(app, it) } }
+    LaunchedEffect(stoppedAt) {
+        // Not for an app that is only passed on the way.
+        if (stoppedAt != null) delay(if (recommended(stoppedAt) == null) 120 else 350)
+        shelf = recommended(stoppedAt)
+    }
+    fun enterShelf(app: AppEntry): Boolean {
+        shelf = recommended(app.id) ?: return false
+        stoppedAt = app.id
+        scope.launch {
+            repeat(12) {
+                withFrameNanos { }
+                if (runCatching { firstTitle.requestFocus() }.getOrDefault(false)) return@launch
+            }
+        }
+        return true
+    }
+    val clockShown by animateFloatAsState(if (shelf == null) 1f else 0f, tween(if (still) 0 else 220), label = "clock")
+    val atClock = active && shelf == null
+    val hints = listOfNotNull(
+        Hint(SETUP, "Home-Taste einrichten") { model.show(Screen.HOME_KEY) }.takeIf { model.needsHomeKey },
+        Hint(HomeModel.TITLES_HINT, "Empfehlungen einschalten", model::allowTitles).takeIf { model.hintTitles },
+        Hint(HomeModel.MUSIC_HINT, "Spotify-Karte einrichten", model::setUpMusic).takeIf { model.hintMusic }
+    )
     // Back where the focus was, once the apps are there.
     LaunchedEffect(model.screen, model.apps.isNotEmpty(), model.arrivals) {
         settled = false
+        stoppedAt = null
         if ((!active && !moving) || model.apps.isEmpty()) return@LaunchedEffect
         val wanted = if (moving) moved else model.lastFocus
         val index = favourites.indexOfFirst { it.id == wanted }
         row.scrollToItem((index - 3).coerceAtLeast(0))
         val home = favourites.firstOrNull()?.id ?: ALL_APPS
         // Laid out a frame or two later; what had the focus may be gone meanwhile.
-        for (target in listOf(wanted, SETUP.takeIf { wanted == null && model.needsHomeKey }, home, ALL_APPS)) {
+        for (target in listOf(wanted, hints.firstOrNull()?.id.takeIf { wanted == null }, home, ALL_APPS)) {
             if (target == null) continue
             repeat(2) { withFrameNanos { } }
             if (runCatching { requester(target).requestFocus() }.getOrDefault(false)) {
@@ -150,8 +193,31 @@ private fun Home(model: HomeModel) {
         val index = favourites.indexOfFirst { it.id == moved }
         if (moving && index >= 0) row.animateScrollToItem((index - 3).coerceAtLeast(0))
     }
-    Hero(model)
-    Column(Modifier.padding(start = 48.dp, top = 42.dp)) {
+    // What had the focus is gone (the music stopped, a hint was answered): to the first app.
+    LaunchedEffect(model.music == null, model.music?.canSkip, hints.size) {
+        val gone = when (val last = model.lastFocus) {
+            HomeModel.SONG_ID, HomeModel.PAUSE_ID -> model.music == null
+            HomeModel.NEXT_ID -> model.music?.canSkip != true
+            SETUP, HomeModel.TITLES_HINT, HomeModel.MUSIC_HINT -> hints.none { it.id == last }
+            else -> false
+        }
+        if (gone && active && settled) runCatching { requester(favourites.firstOrNull()?.id ?: ALL_APPS).requestFocus() }
+    }
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = clockShown }) { Hero(model) }
+    AnimatedVisibility(shelf != null, enter = fadeIn(tween(if (still) 0 else 220)), exit = fadeOut(tween(if (still) 0 else 220))) {
+        // While it fades out, what it showed stays.
+        val shown = remember { mutableStateOf(shelf) }
+        shelf?.let { shown.value = it }
+        shown.value?.let { (app, titles) ->
+            key(app.id) {
+                Shelf(
+                    app.name, model.now.format(CLOCK), titles, enabled = active && shelf != null, first = firstTitle,
+                    onLeave = { runCatching { requester(app.id).requestFocus() } }, onOpen = model::openTitle
+                )
+            }
+        }
+    }
+    Column(Modifier.graphicsLayer { alpha = clockShown }.padding(start = 48.dp, top = 42.dp)) {
         if (model.showGreeting) Words(model.greeting, 18, look.greeting, FontWeight.SemiBold, line = 22)
         Text(
             model.now.format(CLOCK), color = look.ink, fontSize = 92.sp, lineHeight = 100.sp, letterSpacing = (-4.6).sp,
@@ -167,11 +233,15 @@ private fun Home(model: HomeModel) {
             }
         }
         Spacer(Modifier.height(18.dp))
-        if (model.needsHomeKey) {
-            Chip(
-                "Home-Taste einrichten", active, Modifier.focusRequester(requester(SETUP)).onFocusChanged { if (it.isFocused) note(SETUP) },
-                background = look.card
-            ) { model.show(Screen.HOME_KEY) }
+        if (hints.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (hint in hints) {
+                    Chip(
+                        hint.text, atClock, Modifier.focusRequester(requester(hint.id)).onFocusChanged { if (it.isFocused) note(hint.id) },
+                        background = look.card, onClick = hint.action
+                    )
+                }
+            }
         } else if (model.spiegeleiReady == true) {
             Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.size(7.dp).clip(CircleShape).background(Ready))
@@ -195,7 +265,7 @@ private fun Home(model: HomeModel) {
                 modifier = Modifier.animateItem().focusRequester(requester(app.id)).onFocusChanged { if (it.isFocused && active) note(app.id) },
                 onClick = { if (moving) model.goHome() else model.openApp(app) },
                 onMenu = if (active) ({ model.openMenu(app) }) else null,
-                onArrow = if (lifted) model::move else null,
+                onArrow = if (lifted) model::move else null, onUp = if (active) ({ enterShelf(app) }) else null,
                 icon = { AppIcon(app) }
             )
         }
@@ -215,13 +285,19 @@ private fun Home(model: HomeModel) {
     } else {
         Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp).offset(y = 456.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.clip(RoundedCornerShape(17.dp)).background(look.card).padding(if (model.inputs.isEmpty()) 0.dp else 4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                for (input in model.inputs.take(5)) {
+                for (input in model.inputs.take(if (model.music == null) 5 else 3)) {
                     val id = "in:" + input.id
                     Chip(
                         input.name, active, Modifier.focusRequester(requester(id)).onFocusChanged { if (it.isFocused) note(id) },
                         dot = input.signal == Signal.ON
                     ) { model.openInput(input) }
                 }
+            }
+            model.music?.let { music ->
+                fun place(id: String) = Modifier.focusRequester(requester(id)).onFocusChanged { if (it.isFocused) note(id) }
+                MusicCard(
+                    music, active, place(HomeModel.SONG_ID), place(HomeModel.PAUSE_ID), place(HomeModel.NEXT_ID), model::openMusic, model::playOrPause, model::nextSong
+                )
             }
             Row(Modifier.clip(RoundedCornerShape(17.dp)).background(look.card).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 for ((id, glyph, name) in TOOLS) {
@@ -239,6 +315,9 @@ private fun Home(model: HomeModel) {
         }
     }
 }
+
+private data class Recommended(val app: AppEntry, val titles: List<Title>)
+private class Hint(val id: String, val text: String, val action: () -> Unit)
 
 private val TOOLS = listOf(
     Triple(HomeModel.QUICK_ID, Icons.Sliders, "Schnellzugriff"), Triple(HomeModel.REST_ID, Icons.Moon, "Ruhebild"), Triple(HomeModel.OFF_ID, Icons.Power, "Ausschalten")
@@ -304,7 +383,9 @@ fun Words(text: String, size: Int, color: Color, weight: FontWeight = FontWeight
 @Composable
 private fun Tile(
     name: String, width: Dp?, enabled: Boolean, highlighted: Boolean, lifted: Boolean, dimmed: Boolean, modifier: Modifier,
-    onClick: () -> Unit, onMenu: (() -> Unit)?, onArrow: ((Int) -> Unit)?, icon: @Composable BoxScope.() -> Unit
+    onClick: () -> Unit, onMenu: (() -> Unit)?, onArrow: ((Int) -> Unit)?, icon: @Composable BoxScope.() -> Unit,
+    /** Whether there was something above to go to. */
+    onUp: (() -> Boolean)? = null
 ) {
     val look = LocalLook.current
     var focused by remember { mutableStateOf(false) }
@@ -331,6 +412,8 @@ private fun Tile(
                 true
             } else if (onArrow != null && event.isUpOrDown()) {
                 true
+            } else if (onUp != null && event.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_DPAD_UP) {
+                event.type == KeyEventType.KeyDown && onUp()
             } else {
                 onMenu != null && menuKeys.handle(event, onMenu)
             }

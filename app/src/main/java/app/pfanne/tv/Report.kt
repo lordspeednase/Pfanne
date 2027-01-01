@@ -27,6 +27,11 @@ object Report {
             "Pfanne an ${yes(store.enabled)}, Google TV auffangen ${yes(store.catchGoogle)}, gelernte Taste ${store.taughtKey}",
             "Startbildschirm laut Android: ${open?.let { "${it.packageName}/${it.name}" } ?: "keiner"}",
             "Andere Startbildschirme: ${HomeService.homes(context).joinToString { it.flattenToShortString() }.ifEmpty { "keine" }}",
+            "Empfehlungen: " + (if (!Suggestions.allowed(context)) "nicht erlaubt" else runCatching { Suggestions.load(context) }.getOrNull()?.let { found ->
+                (Suggestions.APPS.entries.map { (app, name) -> "$name ${found.titles[app]?.size ?: 0}" } + "roh: " + found.counts.entries.joinToString { "${it.key} ${it.value}" })
+                    .joinToString(" · ")
+            }.orEmpty()),
+            "Spotify-Karte: erlaubt ${yes(MusicAccess.granted(context))}, an ${yes(store.showMusic)}",
             "Eingänge (${if (inputs.available) "lesbar" else "kein TV-Dienst"}):"
         ) + inputs.list().map { "- ${it.name} · ${it.kind} · ${it.signal} · Gerät ${yes(it.isDevice)} · ${it.id}" }
     }

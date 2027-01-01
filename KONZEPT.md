@@ -23,6 +23,9 @@ Genaue Maße, Farben und Abläufe stehen in [`docs/konzept/Startseite.dc.html`](
   noch melden, siehe AGENTS.md).
 - Eine Reihe mit den eigenen Apps (das App-Symbol auf einer ruhigen Kachel, nicht das bunte Banner), am Ende
   „Alle Apps“.
+- Empfehlungen (seit 1.1.0) sind keine Dauerreihe: Sie ersetzen Uhr und Pfanne nur, solange man auf Netflix, YouTube
+  oder Disney+ steht. Apps ohne Titel sehen aus wie sonst.
+- Spotify-Karte in der Mitte unten, nur solange auf dem Fernseher Musik läuft.
 - Unten links die HDMI-Eingänge mit grünem Punkt bei Signal, unten rechts Schnellzugriff, Ruhebild und
   Ausschalten.
 - Tagsüber hell, abends dunkel.

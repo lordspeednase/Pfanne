@@ -14,10 +14,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 
-enum class Screen { HOME, MENU, MOVE, QUICK, ALL, PLACE, HOME_KEY, REST }
+enum class Screen { HOME, MENU, MOVE, QUICK, ALL, PLACE, HOME_KEY, MUSIC_ACCESS, REST }
 
 /** What the start page shows and does. Lives as long as the activity; main thread only. */
-class HomeModel(private val context: Context, private val scope: CoroutineScope) {
+class HomeModel(private val context: Context, private val scope: CoroutineScope, private val askForTitles: () -> Unit) {
     private val store = Store(context)
     private val inputSource = Inputs(context)
 
@@ -49,6 +49,17 @@ class HomeModel(private val context: Context, private val scope: CoroutineScope)
         private set
     var lightByDay by mutableStateOf(store.lightByDay)
         private set
+    private var titles by mutableStateOf<Map<String, List<Title>>>(emptyMap())
+    private var quietApps by mutableStateOf(store.quietApps)
+    private var titlesAllowed by mutableStateOf(Suggestions.allowed(context))
+    var music by mutableStateOf<Music?>(null)
+        private set
+    var showMusic by mutableStateOf(store.showMusic)
+        private set
+    var musicAllowed by mutableStateOf(MusicAccess.granted(context))
+        private set
+    private var answered by mutableStateOf(setOf(TITLES_HINT, MUSIC_HINT).filter { store.answered(it) }.toSet())
+    private val musicSource = MusicSource(context) { music = it }
     var startApp by mutableStateOf(store.startApp)
         private set
     var sleepAt by mutableStateOf(store.sleepAt)
@@ -88,6 +99,7 @@ class HomeModel(private val context: Context, private val scope: CoroutineScope)
     /** Runs while the page is in front. */
     suspend fun keepFresh() {
         var weatherTriedAt = 0L
+        var titlesAt = 0L
         inputSource.watch { inputs = inputSource.list().filter { it.kind != "AV" } }
         try {
             while (true) {
@@ -98,6 +110,12 @@ class HomeModel(private val context: Context, private val scope: CoroutineScope)
                     // Named ones ("PS5") first, then HDMI 2, HDMI 3.
                     .sortedWith(compareBy({ it.name.startsWith("HDMI", ignoreCase = true) }, { it.name.lowercase() }))
                 spiegeleiReady = withContext(Dispatchers.IO) { Spiegelei.ready(context) }
+                musicAllowed = MusicAccess.granted(context)
+                if (showMusic && musicAllowed) musicSource.look()
+                if (titlesAt == 0L || SystemClock.elapsedRealtime() - titlesAt > TITLES_MS) {
+                    titlesAt = SystemClock.elapsedRealtime()
+                    loadTitles()
+                }
                 val due = weather.let { it == null || System.currentTimeMillis() - it.atMs > Weather.REFRESH_MS }
                 val elapsed = SystemClock.elapsedRealtime()
                 if (showWeather && due && (weatherTriedAt == 0L || elapsed - weatherTriedAt > RETRY_MS)) {
@@ -108,7 +126,89 @@ class HomeModel(private val context: Context, private val scope: CoroutineScope)
             }
         } finally {
             inputSource.stop()
+            musicSource.stop()
+            music = null
         }
+    }
+
+    private fun loadTitles() {
+        titlesAllowed = Suggestions.allowed(context)
+        scope.launch { titles = withContext(Dispatchers.IO) { runCatching { Suggestions.load(context).titles } }.getOrDefault(emptyMap()) }
+    }
+
+    /** What [app] recommends; empty too if that is switched off. */
+    fun titles(app: AppEntry): List<Title> = if (app.packageName in quietApps) emptyList() else titles[app.packageName].orEmpty()
+
+    fun canRecommend(app: AppEntry) = app.packageName in Suggestions.APPS
+    fun recommends(app: AppEntry) = titlesAllowed && app.packageName !in quietApps
+
+    /** One of the three apps is here, Android hasn't been asked yet, and nobody has said no. */
+    val hintTitles: Boolean get() = !titlesAllowed && TITLES_HINT !in answered && apps.any(::canRecommend)
+    val hintMusic: Boolean get() = !musicAllowed && showMusic && MUSIC_HINT !in answered && apps.any { it.packageName in MusicSource.PLAYERS }
+
+    private fun answer(hint: String) {
+        store.answer(hint)
+        answered = answered + hint
+    }
+
+    fun allowTitles() {
+        askForTitles()
+    }
+
+    /** What the person said to Android's question. */
+    fun titlesAnswered() {
+        answer(TITLES_HINT)
+        loadTitles()
+        if (!Suggestions.allowed(context)) say("Ohne die Erlaubnis bleiben die Empfehlungen aus.")
+    }
+
+    fun toggleTitles() {
+        val app = chosen ?: return
+        when {
+            !titlesAllowed -> {
+                quietApps = quietApps - app.packageName
+                askForTitles()
+            }
+            app.packageName in quietApps -> quietApps = quietApps - app.packageName
+            else -> quietApps = quietApps + app.packageName
+        }
+        store.quietApps = quietApps
+    }
+
+    fun openTitle(title: Title) {
+        if (!Suggestions.open(context, title)) {
+            apps.firstOrNull { it.packageName == title.packageName }?.let(::openApp) ?: say("Der Titel lässt sich nicht öffnen.")
+        }
+    }
+
+    fun setUpMusic() {
+        answer(MUSIC_HINT)
+        if (Apps.openSettings(context, MUSIC_SETTINGS)) return
+        screen = Screen.MUSIC_ACCESS
+    }
+
+    fun toggleMusic() {
+        if (showMusic && musicAllowed) {
+            showMusic = false
+            musicSource.stop()
+            music = null
+        } else {
+            showMusic = true
+            if (!musicAllowed) setUpMusic()
+        }
+        store.showMusic = showMusic
+    }
+
+    fun playOrPause() {
+        musicSource.playOrPause()
+    }
+
+    fun nextSong() {
+        musicSource.next()
+    }
+
+    fun openMusic() {
+        apps.firstOrNull { it.packageName == musicSource.packageName }?.let(::openApp)
     }
 
     private fun refreshWeather() {
@@ -145,7 +245,7 @@ class HomeModel(private val context: Context, private val scope: CoroutineScope)
 
     /** Back: one step, never out of the start page. */
     fun back() = when (screen) {
-        Screen.PLACE -> screen = Screen.QUICK
+        Screen.PLACE, Screen.MUSIC_ACCESS -> screen = Screen.QUICK
         Screen.MENU -> if (menuFrom == Screen.ALL) screen = Screen.ALL else goHome()
         Screen.HOME -> Unit
         else -> goHome()
@@ -292,7 +392,14 @@ class HomeModel(private val context: Context, private val scope: CoroutineScope)
         const val QUICK_ID = "schnell"
         const val REST_ID = "ruhe"
         const val OFF_ID = "aus"
-        private val TOOL_IDS = setOf(QUICK_ID, REST_ID, OFF_ID)
+        const val SONG_ID = "musik"
+        const val PAUSE_ID = "musik-pause"
+        const val NEXT_ID = "musik-weiter"
+        private val TOOL_IDS = setOf(QUICK_ID, REST_ID, OFF_ID, SONG_ID, PAUSE_ID, NEXT_ID)
+        const val TITLES_HINT = "empfehlungen"
+        const val MUSIC_HINT = "spotify"
+        private const val MUSIC_SETTINGS = "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"
+        private const val TITLES_MS = 5 * 60_000L
         private const val TICK_MS = 1_000L
         private const val RETRY_MS = 5 * 60_000L
     }

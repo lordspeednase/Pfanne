@@ -42,16 +42,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pfanne.tv.BuildConfig
+import app.pfanne.tv.HomeModel
 import app.pfanne.tv.HomeService
 import app.pfanne.tv.Inputs
 import app.pfanne.tv.Journal
+import app.pfanne.tv.MusicAccess
 import app.pfanne.tv.R
 import app.pfanne.tv.Report
 import app.pfanne.tv.SelfRepair
 import app.pfanne.tv.Signal
 import app.pfanne.tv.Store
+import app.pfanne.tv.Suggestions
 import app.pfanne.tv.TvInput
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -69,7 +74,9 @@ data class TestState(
     val mayRepair: Boolean,
     val selfRepair: Boolean,
     val repairs: Int,
-    val catchGoogle: Boolean
+    val catchGoogle: Boolean,
+    val titlesAllowed: Boolean = false,
+    val musicAllowed: Boolean = false
 ) {
     val works get() = enabled && running && lastHome != null
 
@@ -81,7 +88,7 @@ data class TestState(
             return TestState(
                 SimpleDateFormat("HH:mm", Locale.GERMANY).format(Date()), SelfRepair.switchedOn(context), HomeService.running != null, store.enabled,
                 at(store.lastHomeAt), at(store.lastCatchAt), HomeService.teaching, store.taughtKey > 0, SelfRepair.possible(context),
-                store.selfRepair, store.repairs, store.catchGoogle
+                store.selfRepair, store.repairs, store.catchGoogle, Suggestions.allowed(context), MusicAccess.granted(context)
             )
         }
     }
@@ -96,19 +103,23 @@ class TestActions(
     val switchOff: () -> Unit = {},
     val openGoogle: () -> Unit = {},
     val enabled: () -> Unit = {},
-    val report: () -> Unit = {}
+    val report: () -> Unit = {},
+    val titles: () -> Unit = {},
+    val music: () -> Unit = {}
 )
 
 private enum class Page { CODE, ADB }
 
 @Composable
-fun TestScreen() {
+fun TestScreen(model: HomeModel) {
     val context = LocalContext.current
     var state by remember { mutableStateOf(TestState.read(context)) }
     val inputs = remember { Inputs(context.applicationContext) }
     var list by remember { mutableStateOf(inputs.list()) }
     var page by remember { mutableStateOf<Page?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var found by remember { mutableStateOf<Suggestions.Found?>(null) }
+    LaunchedEffect(state.titlesAllowed) { found = withContext(Dispatchers.IO) { runCatching { Suggestions.load(context) }.getOrNull() } }
     fun refresh() {
         state = TestState.read(context)
     }
@@ -134,7 +145,7 @@ fun TestScreen() {
         Page.CODE -> CodePage(remember { Report.text(context) })
         Page.ADB -> AdbPage()
         null -> TestContent(
-            state, list, inputs.available, message,
+            state, list, inputs.available, message, found,
             TestActions(
                 accessibility = { if (!openAccessibility(context)) message = "Öffne am TV: Einstellungen → System → Bedienungshilfen → Pfanne." },
                 teach = {
@@ -163,7 +174,9 @@ fun TestScreen() {
                     if (!state.enabled) SelfRepair.ensure(context, "Pfanne eingeschaltet")
                     refresh()
                 },
-                report = { page = Page.CODE }
+                report = { page = Page.CODE },
+                titles = model::allowTitles,
+                music = model::setUpMusic
             )
         )
     }
@@ -177,7 +190,7 @@ private fun openAccessibility(context: Context): Boolean {
 }
 
 @Composable
-fun TestContent(state: TestState, inputs: List<TvInput>, inputsReadable: Boolean, message: String?, actions: TestActions) {
+fun TestContent(state: TestState, inputs: List<TvInput>, inputsReadable: Boolean, message: String?, found: Suggestions.Found?, actions: TestActions) {
     val first = remember { FocusRequester() }
     val keys = usingKeys()
     LaunchedEffect(Unit) { if (keys) runCatching { first.requestFocus() } }
@@ -253,6 +266,23 @@ fun TestContent(state: TestState, inputs: List<TvInput>, inputsReadable: Boolean
                         hint = if (input.isDevice) "Gerät" else input.kind.takeIf { it !in input.name }
                     ) { actions.openInput(input) }
                 }
+            }
+            SettingsGroup("Empfehlungen und Spotify", Suggestions.others(LocalContext.current, found)) {
+                if (!state.titlesAllowed) {
+                    SettingRow("Empfehlungen", RowEnd.Value("Nicht erlaubt"), hint = "OK: Android fragt dich", warning = true, onClick = actions.titles)
+                } else {
+                    Suggestions.APPS.entries.forEachIndexed { index, (app, name) ->
+                        if (index > 0) RowDivider()
+                        val titles = found?.titles?.get(app).orEmpty()
+                        val started = titles.count { it.watched > 0f }
+                        SettingRow(
+                            name, RowEnd.Value(if (found == null) "…" else if (titles.isEmpty()) "Liefert nichts" else if (titles.size == 1) "1 Titel" else "${titles.size} Titel"),
+                            hint = if (started > 0) "$started angefangen" else null, onClick = actions.titles
+                        )
+                    }
+                }
+                RowDivider()
+                SettingRow("Spotify-Karte", RowEnd.Value(if (state.musicAllowed) "Erlaubt" else "Nicht erlaubt"), onClick = actions.music)
             }
             SettingsGroup("Fernseher", "Pfanne ${BuildConfig.VERSION_NAME}, freie Software (GPL-3.0). Wetterdaten: Open-Meteo.com (CC BY 4.0).") {
                 SettingRow("Ausschalten testen", RowEnd.Open, hint = "Mit der Fernbedienung wieder an", onClick = actions.switchOff)

@@ -9,6 +9,7 @@ import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +26,8 @@ class MainActivity : ComponentActivity() {
     private var startedAt = 0L
     private var started = false
 
+    private val askForTitles = registerForActivityResult(ActivityResultContracts.RequestPermission()) { model.titlesAnswered() }
+
     /** Installed, updated or removed: the lists follow. */
     private val packages = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = model.reloadApps()
@@ -32,7 +35,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        model = HomeModel(applicationContext, lifecycleScope)
+        model = HomeModel(applicationContext, lifecycleScope) { runCatching { askForTitles.launch(Suggestions.PERMISSION) } }
         SelfRepair.schedule(this)
         registerReceiver(
             packages,
